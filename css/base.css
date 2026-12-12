@@ -1,0 +1,77 @@
+/* Reset, corpo da página e controles compartilhados (botões e passos +/−). */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 80% 38% at 50% -16%, rgba(178, 145, 67, 0.16), transparent 72%),
+    radial-gradient(ellipse 55% 50% at 100% 100%, rgba(43, 76, 62, 0.10), transparent 70%);
+  background-repeat: no-repeat;
+  color: var(--text);
+  font: 400 15px/1.45 var(--font-body);
+  height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+/* Faixa opaca atrás da área segura (notch) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--bg);
+  z-index: 10;
+}
+button, input { font-family: inherit; }
+button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+img { max-width: 100%; }
+h1, h2, h3, p { margin: 0; }
+
+.wrap {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* Botões */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 18px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--raised-2); color: var(--text);
+  font: 600 15px var(--font-body);
+}
+.btn.sm { min-height: 40px; padding: 0 12px; font-size: 13px; }
+.btn.ghost { background: transparent; }
+.btn.primary {
+  background: linear-gradient(145deg, #f1dda6, #c49b42); color: var(--on-gold); border-color: var(--gold-hi);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.38), 0 3px 12px rgba(0, 0, 0, 0.18);
+}
+.btn.danger { color: var(--danger); border-color: #5a2e26; background: transparent; }
+.btn:active { filter: brightness(1.15); transform: scale(0.98); }
+.btn[disabled] { opacity: 0.4; }
+.ico {
+  display: inline-grid; place-items: center; width: 40px; height: 40px;
+  border: 0; border-radius: 10px; background: transparent; color: var(--muted);
+}
+.ico:active { background: var(--raised-2); color: var(--text); }
+.ico.danger:active { color: var(--danger); }
+
+/* Passos +/− (marcadores, lealdade, vida, veneno) */
+.step {
+  height: 48px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--raised-2); color: var(--text); font: 700 22px/1 var(--font-body);
+}
+.step.plus {
+  background: linear-gradient(145deg, #f1dda6, #c49b42); color: var(--on-gold); border-color: var(--gold-hi);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.38), 0 3px 12px rgba(0, 0, 0, 0.18);
+}
+.step:active { transform: scale(0.94); filter: brightness(1.18); }
+.step[disabled] { opacity: 0.3; transform: none; filter: none; }
+
+.btn, .step { transition: background .16s ease, border-color .16s ease, transform .12s ease, filter .12s ease; }
+
+.pip { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--pip); box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--pip); }

@@ -1,0 +1,115 @@
+/* Ajustes por tamanho de tela. Este arquivo é carregado por último. */
+
+@media (max-width: 520px) {
+  .save b { display: none; }
+  .version { font-size: 10px; }
+  .dice-player { grid-template-columns: minmax(0,1fr) 44px; }
+  .dice-player .btn { grid-column: 1 / -1; }
+}
+@media (max-width: 380px) {
+  .art { width: 76px; }
+  .crow { grid-template-columns: minmax(0, 1fr) 44px 30px 44px; }
+}
+
+/* Painéis estreitos (3+ jogadores no celular) */
+@container (max-width: 340px) { .art { display: none; } }
+@container (max-width: 270px) {
+  .life { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 4px 8px 8px; }
+  .life-n { grid-column: 1 / -1; order: 0; width: 100%; height: 42px; font-size: 28px; }
+  .life .d-5 { order: 1; } .life .d-1 { order: 2; } .life .d1 { order: 3; } .life .d5 { order: 4; }
+  .life .step { height: 36px; font-size: 14px; }
+  .crow { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .crow .lbl { grid-column: 1 / -1; }
+  .crow .step { min-width: 44px; height: 42px; }
+  .lbtns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lbtns .step { height: 44px; }
+  .card-h { flex-wrap: wrap; }
+  .card-name { flex: 1 1 100%; padding-top: 2px; }
+  .card-h .tools { margin: 0 -6px 0 auto; }
+  .card-f { flex-wrap: wrap; }
+}
+
+/* Celular em pé: sem cabeçalho; cada painel gira para o seu jogador.
+   Grade do painel: barra de cor / nome / vida / cartas (rolagem própria) / botão de adicionar. */
+@media (max-width: 640px) and (orientation: portrait) {
+  .hdr { display: none; }
+  .board { position: relative; gap: 6px; padding: 6px max(6px, env(safe-area-inset-right, 0px)) max(6px, env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px)); }
+
+  .match-timer { margin-top: 4px; min-height: 36px; gap: 6px; padding: 3px 5px 3px 9px; }
+  .match-timer output { font-size: 12px; min-width: 42px; }
+  .timer-btn { width: 27px; height: 27px; }
+
+  .pan { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 3px auto 66px minmax(0, 1fr) auto; border-radius: 14px; }
+  .pan[data-up] { transform: rotate(180deg); }
+  .pan-top { display: contents; }
+  .pan-top::before { grid-area: 1 / 1 / 2 / 3; }
+
+  /* Nome do jogador; abre espaço para o hexágono do menu no canto */
+  .pan .sec-h { grid-area: 2 / 1 / 3 / 3; min-width: 0; padding: 4px 4px 0 12px; min-height: 40px; }
+  .pan .sec-h h2 { font-size: 15px; }
+  .pan .sec-h .count { display: none; }
+  .pan .sec-h .ico { width: 32px; height: 32px; }
+  .pan[data-side="l"]:not([data-up]) .sec-h, .pan[data-side="r"][data-up] .sec-h { padding-right: 30px; }
+  .pan[data-side="r"]:not([data-up]) .sec-h, .pan[data-side="l"][data-up] .sec-h { padding-left: 32px; }
+
+  /* Vida compacta: − [vida] +, com −5/+5 embaixo do número */
+  .pan .life { grid-area: 3 / 1 / 4 / 3; grid-template-columns: 42px auto 42px; grid-template-rows: 1fr 26px; gap: 0 8px; padding: 0 10px 3px; min-height: 0; align-items: center; }
+  .pan .life .step { height: 100%; min-height: 0; border: 0; border-radius: 14px; background: transparent; color: var(--muted); font-size: 0; }
+  .pan .life .step.plus { background: transparent; color: var(--acc, var(--gold-hi)); }
+  .pan .life .step:active { background: rgba(255, 255, 255, 0.07); }
+  .pan .life .d-1 { grid-area: 1 / 1 / 3 / 2; }
+  .pan .life .d1 { grid-area: 1 / 3 / 3 / 4; }
+  .pan .life .d-1::before, .pan .life .d1::before { font: 300 32px/1 var(--font-body); }
+  .pan .life .d-1::before { content: "\2212"; }
+  .pan .life .d1::before { content: "+"; }
+  .pan .life-n { grid-area: 1 / 2 / 2 / 3; width: 3.2ch; height: auto; min-height: 0; background: none; border: 0; font-size: clamp(34px, 12cqw, 48px); line-height: 1; }
+  .pan .life5 { grid-area: 2 / 2 / 3 / 3; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 0; }
+  .pan .life5 .step { height: 24px; border: 1px solid var(--line); border-radius: 999px; background: rgba(0, 0, 0, 0.3); color: var(--text); font-size: 11px; padding: 0; }
+  .pan .life5 .step.plus { background: rgba(0, 0, 0, 0.3); color: var(--text); }
+
+  /* Cartas visíveis direto na mesa, em versão compacta */
+  .pan-body { display: grid; grid-area: 4 / 1 / 5 / 3; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 9px 12px; align-content: start; }
+  .pan-body > .grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .pan-body .card { padding: 9px; gap: 8px; border-radius: 12px; }
+  .pan-body .card-h { align-items: center; }
+  .pan-body .card-name { padding-top: 2px; font-size: 13px; }
+  .pan-body .card-h .ico { width: 32px; height: 32px; }
+  .pan-body .card-b { gap: 8px; align-items: center; }
+  .pan-body .art { display: block; width: 58px; }
+  .pan-body .ctrl { gap: 6px; }
+  .pan-body .rows { gap: 5px; }
+  .pan-body .crow { grid-template-columns: minmax(0, 1fr) 34px 28px 34px; gap: 4px; }
+  .pan-body .lbl { font-size: 11px; gap: 6px; }
+  .pan-body .val { font-size: 17px; }
+  .pan-body .step { height: 36px; border-radius: 9px; font-size: 19px; }
+  .pan-body .pt-display { min-height: 34px; padding: 3px 8px; font-size: 20px; }
+  .pan-body .pt-display small { font-size: 9px; }
+  .pan-body .card-f { gap: 6px; }
+  .pan-body .card-f .btn { min-height: 34px; font-size: 12px; }
+  .pan-body .net { font-size: 10px; }
+  .pan-body .sec-add { display: none; }
+  .pan-body .empty { padding: 12px 8px; gap: 8px; }
+  .pan-body .empty .btn { display: none; }
+
+  /* Atalho de adicionar fica na faixa inferior, afastado da área da marca do host. */
+  .pan-foot {
+    grid-area: 5 / 1 / 6 / 3; display: flex; align-items: center; justify-content: center;
+    min-height: 36px; width: 58%; justify-self: start; margin: 0 4px 8px;
+    border-radius: 10px; border: 1px solid var(--line-gold);
+    background: linear-gradient(145deg, rgba(201,166,83,.18), rgba(0,0,0,.24));
+    color: var(--gold-hi); font: 600 12px var(--font-body);
+  }
+
+  /* Hexágono no centro da mesa: abre o menu da partida */
+  .hex { display: grid; place-items: center; position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; padding: 0; border: 0; background: none; z-index: 5; filter: drop-shadow(0 4px 10px #000); }
+  .hex svg { width: 100%; height: 100%; }
+
+  /* Folhas: mais espaço útil e rodapé livre para a sobreposição do Netlify. */
+  .sheet-p { max-height: 94%; padding-bottom: calc(116px + env(safe-area-inset-bottom,0px)); }
+  .sheet-c { gap: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+  .btn:active, .step:active { transform: none; }
+}

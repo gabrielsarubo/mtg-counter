@@ -1,0 +1,23 @@
+/* Contador de vida e veneno de cada jogador. */
+.life { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto repeat(2, minmax(0, 1fr)); gap: 4px; align-items: center; padding: 4px 8px 8px; }
+.life .step { height: 40px; font-size: 15px; }
+.life .step.minus { color: #e7a090; }
+.life-n {
+  min-width: 0; width: 76px; height: 46px; padding: 0; text-align: center; color: var(--gold-hi); order: 3;
+  font: 700 30px/1 var(--font-display); font-variant-numeric: tabular-nums;
+  background: radial-gradient(100% 90% at 50% 20%, #27312b, #0b100e); border: 2px solid rgba(201, 166, 83, .58); border-radius: 14px;
+  text-shadow: 0 2px 18px rgba(201, 166, 83, .18);
+  -moz-appearance: textfield; appearance: textfield;
+}
+.life-n::-webkit-outer-spin-button, .life-n::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.life-n.zero { color: var(--danger); border-color: #5a2e26; }
+/* Ordem visual: −5 −1 [vida] +1 +5 */
+.life5 { display: contents; }
+.life .d-5 { order: 1; } .life .d-1 { order: 2; } .life .d1 { order: 4; } .life .d5 { order: 5; }
+
+/* Veneno */
+.poison { display: flex; align-items: center; gap: 2px; flex: none; margin-left: 2px; }
+.poison .step { width: 26px; height: 28px; padding: 0; font-size: 14px; flex: none; }
+.poison-n { min-width: 34px; text-align: center; font: 700 14px var(--font-body); color: #8fc98a; white-space: nowrap; }
+.poison-n i { font-style: normal; margin-right: 4px; }
+.poison.lethal .poison-n { color: var(--danger); }

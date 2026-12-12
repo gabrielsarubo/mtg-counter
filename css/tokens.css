@@ -1,0 +1,22 @@
+/* Tema único escuro: preto esverdeado, cinza quente e dourado. */
+:root {
+  --bg: #090b0b;
+  --surface: #111514;
+  --raised: #191f1d;
+  --raised-2: #222a26;
+  --line: #29342f;
+  --line-gold: #78602b;
+  --text: #f1eee4;
+  --muted: #a39d8e;
+  --faint: #706e64;
+  --gold: #c9a653;
+  --gold-hi: #f0d99a;
+  --gold-lo: #80662d;
+  --on-gold: #1a1405;
+  --danger: #d4624b;
+  --ok: #6fae6a;
+  --hdr-bg: rgba(8, 11, 10, 0.96);
+  --font-display: "Cinzel", "Trajan Pro", Georgia, serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
