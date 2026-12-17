@@ -1,10 +1,10 @@
 /* Folha "Adicionar carta": busca no Scryfall, cadastro manual e cartas recentes. */
 import { $, esc, clampInt, scaleImageToJpeg } from '../../util.js';
 import { MAX_RECENT_CARDS } from '../../config.js';
-import { state } from '../../state.js';
+import { state, findPlayer } from '../../state.js';
 import { getRecentCards } from '../../storage.js';
 import { searchCards } from '../../scryfall.js';
-import { addCard, defaultPlayerId } from '../../actions/cards.js';
+import { dispatch } from '../../game/dispatch.js';
 import { backHTML } from '../../render/card.js';
 import { toast } from '../toast.js';
 import { openSheet, closeSheet } from '../sheet.js';
@@ -21,10 +21,18 @@ const MIN_QUERY_LENGTH = 2;
 */
 let form = null;
 let searchTimer = null;
+let lastPlayerId = null; // quem recebeu a última carta adicionada
+
+/* Jogador sugerido na folha de adicionar carta. */
+function defaultPlayerId() {
+  if (state.active !== 'all') return state.active;
+  return findPlayer(lastPlayerId) ? lastPlayerId : state.players[0].id;
+}
 
 function addAndReveal(pid, data, imageDataUrl) {
   closeSheet();
-  const { player, card } = addCard(pid, data, imageDataUrl);
+  const { player, card } = dispatch('addCard', pid, data, imageDataUrl);
+  lastPlayerId = player.id;
   revealCard(player, card);
 }
 

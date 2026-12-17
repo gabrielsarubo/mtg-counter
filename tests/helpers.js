@@ -18,15 +18,14 @@ export async function bootApp({ saved, storage = {}, phone = false } = {}) {
 
   vi.resetModules();
   await import('../js/main.js');
-  const [state, cards, players, storageMod, toast, sheet] = await Promise.all([
+  const [state, { dispatch, apply }, storageMod, toast, sheet] = await Promise.all([
     import('../js/state.js'),
-    import('../js/actions/cards.js'),
-    import('../js/actions/players.js'),
+    import('../js/game/dispatch.js'),
     import('../js/storage.js'),
     import('../js/ui/toast.js'),
     import('../js/ui/sheet.js'),
   ]);
-  return { ...state, cards, players, storage: storageMod, toast, sheet };
+  return { ...state, dispatch, apply, storage: storageMod, toast, sheet };
 }
 
 /* Saved game as it sits in localStorage. */

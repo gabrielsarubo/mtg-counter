@@ -40,7 +40,7 @@ describe('card images', () => {
       if (k.startsWith('mtgcm:img:')) throw new DOMException('full', 'QuotaExceededError');
       return realSet.call(this, k, v);
     });
-    const { card } = app.cards.addCard(app.state.players[0].id, { name: 'Grande', type: 'card' }, 'data:image/jpeg;base64,AAA');
+    const { card } = app.dispatch('addCard', app.state.players[0].id, { name: 'Grande', type: 'card' }, 'data:image/jpeg;base64,AAA');
     expect(app.findCard(card.id)).not.toBeNull();
     expect($('#toast').textContent).toContain('Sem espaço para guardar a imagem');
   });
@@ -54,7 +54,7 @@ describe('when the browser refuses to save', () => {
     expect($('#save').classList.contains('off')).toBe(true);
 
     const pid = app.state.players[0].id;
-    app.players.setLife(pid, 10);
+    app.dispatch('setLife', pid, 10);
     expect(app.findPlayer(pid).life).toBe(10);
 
     click('.hex');

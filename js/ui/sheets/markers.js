@@ -1,7 +1,7 @@
 /* Folha de marcadores de uma carta: mostrar/ocultar tipos e criar novos. */
 import { $, esc } from '../../util.js';
 import { findCard, counterTypes } from '../../state.js';
-import { toggleCounterVisible, removeCounter, createCounterType } from '../../actions/cards.js';
+import { dispatch } from '../../game/dispatch.js';
 import { openSheet } from '../sheet.js';
 
 function renderChips(cardId) {
@@ -27,7 +27,7 @@ function openMarkers(cardId) {
   $('#typeForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const input = $('#newType');
-    createCounterType(cardId, input.value);
+    dispatch('createCounterType', cardId, input.value);
     input.value = '';
     renderChips(cardId);
   });
@@ -35,7 +35,7 @@ function openMarkers(cardId) {
 
 export const markerActions = {
   'markers': (d) => openMarkers(d.card),
-  'toggle-type': (d) => { toggleCounterVisible(d.card, d.key); renderChips(d.card); },
+  'toggle-type': (d) => { dispatch('toggleCounterVisible', d.card, d.key); renderChips(d.card); },
   // O × fica na própria carta; se a folha de marcadores estiver aberta, ela é atualizada também.
-  'rm-counter': (d) => { removeCounter(d.card, d.key); renderChips(d.card); },
+  'rm-counter': (d) => { dispatch('removeCounter', d.card, d.key); renderChips(d.card); },
 };

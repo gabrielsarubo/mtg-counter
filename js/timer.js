@@ -1,10 +1,12 @@
-/* Cronômetro da partida, com limite de tempo opcional. */
+/* Cronômetro da partida, com limite de tempo opcional.
+   toggleTimer, resetTimerState e setTimerLimit só mudam o cronômetro; os botões passam por js/game/dispatch.js. */
 import { $, esc, isPhone, vibrate } from './util.js';
 import { STORAGE_KEYS, PORTRAIT_MQ } from './config.js';
 import { readJSON, writeItem } from './storage.js';
 import { state } from './state.js';
 import { toast } from './ui/toast.js';
 import { openSheet, closeSheet } from './ui/sheet.js';
+import { dispatch } from './game/dispatch.js';
 
 const LIMIT_PRESETS_MIN = [30, 45, 50, 60, 90];
 const LOW_TIME_MS = 5 * 60000;
@@ -48,26 +50,40 @@ function render() {
   $('#timerDot').classList.toggle('running', running);
 }
 
-function toggleRunning() {
-  if (timer.ended) { toast('Tempo esgotado. Zere o cronômetro (↺) ou resete a partida para recomeçar.'); return; }
+export function renderTimer() { render(); }
+
+/* Inicia ou pausa. Retorna { running } ou null quando o tempo já acabou. */
+export function toggleTimer() {
+  if (timer.ended) return null;
   if (timer.startedAt) { timer.elapsed = elapsedNow(); timer.startedAt = 0; }
   else timer.startedAt = Date.now();
-  save(); render();
+  save();
+  return { running: !!timer.startedAt };
 }
 
-export function resetTimer(silent) {
+export function resetTimerState() {
   timer.elapsed = 0; timer.startedAt = 0; timer.ended = false;
-  save(); render();
-  if (!silent) toast('Cronômetro zerado.');
+  save();
+  return {};
 }
 
-function setLimit(min) {
+/* min = 0 remove o limite. Retorna { min } ou null quando o tempo decorrido já passou do limite. */
+export function setTimerLimit(min) {
   const ms = min * 60000;
-  closeSheet();
-  if (min && elapsedNow() >= ms) { toast('O tempo já decorrido é maior que esse limite. Zere o cronômetro ou escolha mais minutos.'); return; }
+  if (min && elapsedNow() >= ms) return null;
   timer.limit = ms; timer.ended = false;
-  save(); render();
-  toast(min ? 'Temporizador de ' + min + ' min definido.' : 'Limite removido.');
+  save();
+  return { min };
+}
+
+/* Cópia do cronômetro e substituição dele (para levar a outro aparelho). */
+export const getTimerState = () => ({ ...timer });
+export function applyTimerState(next) {
+  timer.elapsed = Math.max(0, Number(next.elapsed) || 0);
+  timer.startedAt = Number(next.startedAt) || 0;
+  timer.limit = Math.max(0, Number(next.limit) || 0);
+  timer.ended = !!next.ended;
+  save();
 }
 
 function endMatch() {
@@ -110,7 +126,7 @@ function openLimitSheet() {
     e.preventDefault();
     const v = parseInt($('#tmMin').value, 10);
     if (!(v >= 1 && v <= 600)) { toast('Informe de 1 a 600 minutos.'); return; }
-    setLimit(v);
+    chooseLimit(v);
   });
 }
 
@@ -137,9 +153,14 @@ export function initTimer() {
   window.addEventListener('resize', placeTimer);
 }
 
+function chooseLimit(min) {
+  closeSheet();
+  dispatch('setTimerLimit', min);
+}
+
 export const timerActions = {
-  'timer-toggle': () => toggleRunning(),
-  'timer-reset': () => resetTimer(),
+  'timer-toggle': () => dispatch('toggleTimer'),
+  'timer-reset': () => dispatch('resetTimer'),
   'timer-set': () => openLimitSheet(),
-  'timer-limit': (d) => setLimit(parseInt(d.v, 10)),
+  'timer-limit': (d) => chooseLimit(parseInt(d.v, 10)),
 };

@@ -217,7 +217,7 @@ describe('add card sheet', () => {
 
   it('re-adds a recently used card in one tap', async () => {
     const app = await bootApp({ saved: game() });
-    app.cards.addCard('a', { name: 'Goblin', type: 'card', power: 1, toughness: 1 });
+    app.dispatch('addCard', 'a', { name: 'Goblin', type: 'card', power: 1, toughness: 1 });
     click('.pan[data-player="b"] .pan-foot');
     click('[data-act="recent-add"][data-i="0"]');
     expect(app.findPlayer('b').cards.map((c) => c.name)).toEqual(['Goblin']);
@@ -272,7 +272,7 @@ describe('match timer', () => {
   it('restores the saved time on reload and is reset by a new game', async () => {
     const app = await bootApp({ saved: game(), storage: { 'mtgcm:match-timer:v1': JSON.stringify({ elapsed: 125_000, startedAt: 0, limit: 0, ended: false }) } });
     expect(shown()).toBe('02:05');
-    app.players.newGame('cards');
+    app.dispatch('newGame', 'cards');
     expect(shown()).toBe('00:00');
   });
 });

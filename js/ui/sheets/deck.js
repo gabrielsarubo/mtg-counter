@@ -2,7 +2,7 @@
 import { $, esc } from '../../util.js';
 import { MANA_COLORS, MANA_COLOR_BY_KEY } from '../../config.js';
 import { findPlayer } from '../../state.js';
-import { setDeck } from '../../actions/players.js';
+import { dispatch } from '../../game/dispatch.js';
 import { colorBarGradient } from '../../render/player.js';
 import { openSheet, closeSheet } from '../sheet.js';
 
@@ -46,7 +46,7 @@ function openDeck(pid) {
     const name = $('#dkName').value.trim().slice(0, 40), colors = draft.colors.slice();
     closeSheet();
     draft = null;
-    setDeck(pid, name, colors);
+    dispatch('setDeck', pid, name, colors);
   });
 }
 

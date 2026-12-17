@@ -38,7 +38,7 @@ describe('load', () => {
     save.hist = [{ label: 'Ana: vida 25 → 20', t: 1, snap: JSON.stringify({ players: [makePlayer('a', 'Ana', { life: 25 }), makePlayer('b', 'Bia')], customTypes: [] }), pid: 'a' }];
     const app = await bootApp({ saved: save });
     expect(app.changeLog).toHaveLength(1);
-    app.undo();
+    app.dispatch('undo');
     expect(lifeOf('a')).toBe(25);
   });
 });
@@ -46,14 +46,14 @@ describe('load', () => {
 describe('history', () => {
   it('records each change with a label and the player it belongs to', async () => {
     const app = await bootApp({ saved: twoPlayers() });
-    app.cards.bumpCounter('c1', 'p1p1', 1);
+    app.dispatch('bumpCounter', 'c1', 'p1p1', 1);
     expect(app.changeLog.at(-1)).toMatchObject({ label: 'Ana · Urso: +1/+1 0 → 1', pid: 'a' });
     expect(savedGame().hist).toHaveLength(1);
   });
 
   it('keeps at most 25 entries', async () => {
     const app = await bootApp({ saved: twoPlayers() });
-    for (let i = 0; i < 30; i++) app.cards.bumpCounter('c1', 'p1p1', 1);
+    for (let i = 0; i < 30; i++) app.dispatch('bumpCounter', 'c1', 'p1p1', 1);
     expect(app.changeLog).toHaveLength(25);
     expect(app.changeLog[0].label).toBe('Ana · Urso: +1/+1 5 → 6');
     expect(savedGame().hist).toHaveLength(25);
@@ -61,23 +61,23 @@ describe('history', () => {
 
   it('merges quick life taps on the same player into one entry', async () => {
     const app = await bootApp({ saved: twoPlayers() });
-    app.players.setLife('a', 19);
-    app.players.setLife('a', 18);
-    app.players.setLife('a', 15);
+    app.dispatch('setLife', 'a', 19);
+    app.dispatch('setLife', 'a', 18);
+    app.dispatch('setLife', 'a', 15);
     expect(app.changeLog).toHaveLength(1);
     expect(app.changeLog[0].label).toBe('Ana: vida 20 → 15');
 
     vi.advanceTimersByTime(4000);
-    app.players.setLife('a', 14);
+    app.dispatch('setLife', 'a', 14);
     expect(app.changeLog).toHaveLength(2);
     expect(app.changeLog[1].label).toBe('Ana: vida 15 → 14');
   });
 
   it('does not merge taps on different players or different counters', async () => {
     const app = await bootApp({ saved: twoPlayers() });
-    app.players.setLife('a', 19);
-    app.players.setLife('b', 19);
-    app.players.setPoison('b', 1);
+    app.dispatch('setLife', 'a', 19);
+    app.dispatch('setLife', 'b', 19);
+    app.dispatch('setPoison', 'b', 1);
     expect(app.changeLog.map((h) => h.label)).toEqual(['Ana: vida 20 → 19', 'Bia: vida 20 → 19', 'Bia: veneno 0 → 1']);
   });
 });
@@ -85,9 +85,9 @@ describe('history', () => {
 describe('undo', () => {
   it('restores the board as it was before the last change', async () => {
     const app = await bootApp({ saved: twoPlayers() });
-    app.cards.removeCard('c1');
+    app.dispatch('removeCard', 'c1');
     expect($('.card[data-card="c1"]')).toBeNull();
-    app.undo();
+    app.dispatch('undo');
     expect($('.card[data-card="c1"]')).not.toBeNull();
     expect(app.changeLog).toHaveLength(0);
     expect(savedGame().state.players[0].cards).toHaveLength(1);
@@ -95,31 +95,31 @@ describe('undo', () => {
 
   it('reverts a merged run of life taps in one step', async () => {
     const app = await bootApp({ saved: twoPlayers() });
-    app.players.setLife('a', 18);
-    app.players.setLife('a', 12);
-    app.undo();
+    app.dispatch('setLife', 'a', 18);
+    app.dispatch('setLife', 'a', 12);
+    app.dispatch('undo');
     expect(lifeOf('a')).toBe(20);
   });
 
   it('also reverts custom counter types', async () => {
     const app = await bootApp({ saved: twoPlayers() });
-    app.cards.createCounterType('c1', 'Fervor');
+    app.dispatch('createCounterType', 'c1', 'Fervor');
     expect(app.state.customTypes.map((t) => t.name)).toEqual(['Fervor']);
-    app.undo();
+    app.dispatch('undo');
     expect(app.state.customTypes).toEqual([]);
   });
 
   it('does nothing when there is no history', async () => {
     const app = await bootApp({ saved: twoPlayers() });
-    app.undo();
+    app.dispatch('undo');
     expect(app.state.players).toHaveLength(2);
   });
 
   it('undoes a removed player and restores the active selection', async () => {
     const app = await bootApp({ saved: twoPlayers() });
-    app.players.removePlayer('a');
+    app.dispatch('removePlayer', 'a');
     expect(app.state.active).toBe('b');
-    app.undo();
+    app.dispatch('undo');
     expect(app.state.players.map((p) => p.id)).toEqual(['a', 'b']);
   });
 });
@@ -127,18 +127,18 @@ describe('undo', () => {
 describe('undoPlayer', () => {
   it("reverts only that player's last change", async () => {
     const app = await bootApp({ saved: twoPlayers() });
-    app.players.setLife('a', 15);
+    app.dispatch('setLife', 'a', 15);
     vi.advanceTimersByTime(5000);
-    app.players.setLife('b', 10);
+    app.dispatch('setLife', 'b', 10);
     vi.advanceTimersByTime(5000);
-    app.cards.bumpCounter('c1', 'p1p1', 2);
+    app.dispatch('bumpCounter', 'c1', 'p1p1', 2);
 
-    app.undoPlayer('a');
+    app.dispatch('undoPlayer', 'a');
     expect(app.findCard('c1').card.counters.p1p1 ?? 0).toBe(0);
     expect(lifeOf('a')).toBe(15);
     expect(lifeOf('b')).toBe(10);
 
-    app.undoPlayer('a');
+    app.dispatch('undoPlayer', 'a');
     expect(lifeOf('a')).toBe(20);
     expect(lifeOf('b')).toBe(10);
     expect(app.lastChangeIndexFor('a')).toBe(-1);
@@ -146,20 +146,20 @@ describe('undoPlayer', () => {
 
   it('rewrites later snapshots so a global undo does not bring the change back', async () => {
     const app = await bootApp({ saved: twoPlayers() });
-    app.players.setLife('a', 15);
+    app.dispatch('setLife', 'a', 15);
     vi.advanceTimersByTime(5000);
-    app.players.setLife('b', 10);
+    app.dispatch('setLife', 'b', 10);
 
-    app.undoPlayer('a');
-    app.undo();
+    app.dispatch('undoPlayer', 'a');
+    app.dispatch('undo');
     expect(lifeOf('a')).toBe(20);
     expect(lifeOf('b')).toBe(20);
   });
 
   it('is a no-op for a player with no history', async () => {
     const app = await bootApp({ saved: twoPlayers() });
-    app.players.setLife('a', 15);
-    app.undoPlayer('b');
+    app.dispatch('setLife', 'a', 15);
+    app.dispatch('undoPlayer', 'b');
     expect(lifeOf('a')).toBe(15);
     expect(app.changeLog).toHaveLength(1);
   });

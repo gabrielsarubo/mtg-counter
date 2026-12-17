@@ -25,6 +25,7 @@ export function updateControls() {
 export function renderAll() {
   renderBoard();
   updateControls();
+  renderSaveStatus();
   renderPlayerCardsSheet();
 }
 

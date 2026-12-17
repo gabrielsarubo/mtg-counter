@@ -1,9 +1,7 @@
-/* Estado da partida, histórico (desfazer) e persistência. */
+/* Estado da partida, histórico (desfazer) e persistência. Não mexe na tela: quem redesenha é js/game/dispatch.js. */
 import { STORAGE_KEYS, MAX_HISTORY, BASE_COUNTER_TYPES, CUSTOM_COUNTER_PIP, DEFAULT_START_LIFE, MERGE_WINDOW_MS } from './config.js';
 import { uid } from './util.js';
 import { readItem, writeItem, pruneImages } from './storage.js';
-import { renderAll, renderSaveStatus, updateControls } from './render/board.js';
-import { toast } from './ui/toast.js';
 
 /*
   state = {
@@ -60,7 +58,6 @@ export function load() {
 
 export function save() {
   storageOk = writeItem(STORAGE_KEYS.game, JSON.stringify({ state, hist: changeLog.slice(-MAX_HISTORY) }));
-  renderSaveStatus();
 }
 
 /* Remove do armazenamento as imagens de cartas que não estão nem na mesa nem no histórico. */
@@ -85,7 +82,6 @@ export function commit(label, apply, pid) {
   if (changeLog.length > MAX_HISTORY) changeLog.shift();
   apply();
   save();
-  updateControls();
 }
 
 /* Igual a commit(), mas toques seguidos no mesmo contador do jogador (tag = 'lifeP' | 'poisonP')
@@ -110,27 +106,28 @@ export function lastChangeIndexFor(pid) {
   return -1;
 }
 
+/* Retorna a entrada desfeita, ou null. */
 export function undo() {
   const entry = changeLog.pop();
-  if (!entry) return;
+  if (!entry) return null;
   const prev = JSON.parse(entry.snap);
   state.players = prev.players;
   state.customTypes = prev.customTypes;
   normalizeLife();
   if (state.active !== 'all' && !findPlayer(state.active)) state.active = state.players[0].id;
-  save(); renderAll();
-  toast('Desfeito: ' + entry.label);
+  save();
+  return entry;
 }
 
-/* Desfaz só a última jogada de um jogador, sem mexer nas jogadas dos outros. */
+/* Desfaz só a última jogada de um jogador, sem mexer nas jogadas dos outros. Retorna a entrada desfeita, ou null. */
 export function undoPlayer(pid) {
   const i = lastChangeIndexFor(pid);
-  if (i < 0) return;
+  if (i < 0) return null;
   const entry = changeLog[i];
   let prev;
-  try { prev = JSON.parse(entry.snap); } catch (e) { return; }
+  try { prev = JSON.parse(entry.snap); } catch (e) { return null; }
   const old = prev.players.find((x) => x.id === pid);
-  if (!old) return;
+  if (!old) return null;
   const copy = () => JSON.parse(JSON.stringify(old));
 
   const k = state.players.findIndex((p) => p.id === pid);
@@ -144,12 +141,9 @@ export function undoPlayer(pid) {
       changeLog[j].snap = JSON.stringify(snap);
     } catch (e) {}
   }
-  normalizeLife(); save(); renderAll();
-  toast('Desfeito: ' + entry.label);
+  normalizeLife(); save();
+  return entry;
 }
-
-/* Ação "Desfazer" para os avisos. */
-export const UNDO_ACTION = { label: 'Desfazer', fn: () => undo() };
 
 /* ----- Consultas ----- */
 export function counterTypes() {

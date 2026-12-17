@@ -1,8 +1,7 @@
 /* Folha para renomear uma carta manual ou um jogador. */
 import { $, esc } from '../../util.js';
 import { findCard, findPlayer } from '../../state.js';
-import { renameCard } from '../../actions/cards.js';
-import { renamePlayer } from '../../actions/players.js';
+import { dispatch } from '../../game/dispatch.js';
 import { openSheet, closeSheet } from '../sheet.js';
 
 function openRename(kind, id) {
@@ -16,7 +15,7 @@ function openRename(kind, id) {
     e.preventDefault();
     const name = $('#rn').value;
     closeSheet();
-    if (kind === 'card') renameCard(id, name); else renamePlayer(id, name);
+    dispatch(kind === 'card' ? 'renameCard' : 'renamePlayer', id, name);
   });
   setTimeout(() => { const input = $('#rn'); if (input) { input.focus(); input.select(); } }, 60);
 }

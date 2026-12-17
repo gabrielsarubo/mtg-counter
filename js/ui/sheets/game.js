@@ -1,8 +1,8 @@
 /* Folhas da partida: menu (celular), histórico, resetar partida e imagem ampliada. */
 import { $$, esc, ICONS } from '../../util.js';
 import { APP_VERSION, MAX_PLAYERS, START_LIFE_OPTIONS } from '../../config.js';
-import { state, changeLog, findCard, isStorageOk, undo } from '../../state.js';
-import { addPlayer, newGame, setStartLife } from '../../actions/players.js';
+import { state, changeLog, findCard, isStorageOk } from '../../state.js';
+import { dispatch } from '../../game/dispatch.js';
 import { imageSrc, backHTML } from '../../render/card.js';
 import { openSheet, closeSheet } from '../sheet.js';
 
@@ -53,14 +53,14 @@ function openZoom(cardId) {
 
 export const gameActions = {
   'menu': () => openMenu(),
-  'menu-addp': () => { closeSheet(); addPlayer(); },
+  'menu-addp': () => { closeSheet(); dispatch('addPlayer'); },
   'history': () => openHistory(),
-  'undo-close': () => { closeSheet(); undo(); },
+  'undo-close': () => { closeSheet(); dispatch('undo'); },
   'new-game': () => openNewGame(),
   'start-life': (d) => {
-    setStartLife(parseInt(d.v, 10));
+    dispatch('setStartLife', parseInt(d.v, 10));
     $$('#slChips .chip').forEach((c) => c.setAttribute('aria-pressed', c.dataset.v === String(state.startLife)));
   },
-  'ng': (d) => { closeSheet(); newGame(d.mode); },
+  'ng': (d) => { closeSheet(); dispatch('newGame', d.mode); },
   'zoom': (d) => openZoom(d.card),
 };

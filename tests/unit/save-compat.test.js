@@ -48,14 +48,14 @@ describe('save v1: four-player commander game', () => {
   it('keeps the saved history usable', async () => {
     const app = await bootApp({ saved: save });
     expect($('.pundo[data-p="p1"]').disabled).toBe(false);
-    app.undo();
+    app.dispatch('undo');
     expect(lifeOf('p1')).toBe(40);
     expect(app.state.customTypes).toEqual([{ key: 'c_fervor01', name: 'Fervor' }]);
   });
 
   it('resetting the card counters keeps the planeswalker starting loyalty', async () => {
     const app = await bootApp({ saved: save });
-    app.cards.resetCard('k3');
+    app.dispatch('resetCard', 'k3');
     expect(card('k3').querySelector('.loy-n').value).toBe('4');
   });
 });

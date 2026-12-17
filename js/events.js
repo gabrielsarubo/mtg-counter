@@ -1,9 +1,8 @@
 /* Eventos da página. Os botões declaram o que fazem com data-act="nome" (+ data-* com os parâmetros);
    um único listener procura o nome em ACTIONS. */
 import { vibrate } from './util.js';
-import { findCard, findPlayer, undoPlayer } from './state.js';
-import { bumpCounter, setLoyalty, resetCard, removeCard, toggleDead } from './actions/cards.js';
-import { addPlayer, removePlayer, setLife, setPoison } from './actions/players.js';
+import { findCard, findPlayer } from './state.js';
+import { dispatch } from './game/dispatch.js';
 import { refreshCard, backHTML } from './render/card.js';
 import { refreshLife } from './render/board.js';
 import { closeSheet, isSheetOpen } from './ui/sheet.js';
@@ -20,18 +19,18 @@ const step = (d) => parseInt(d.d, 10);
 /* Cada ação recebe o dataset do botão (d.card, d.p, d.key, d.d, ...). */
 const ACTIONS = {
   // Carta
-  'inc': (d) => { vibrate(); bumpCounter(d.card, d.key, step(d)); },
-  'loy': (d) => { vibrate(); const f = findCard(d.card); if (f) setLoyalty(d.card, f.card.loyalty + step(d)); },
-  'reset': (d) => resetCard(d.card),
-  'remove': (d) => removeCard(d.card),
-  'dead': (d) => toggleDead(d.card),
+  'inc': (d) => { vibrate(); dispatch('bumpCounter', d.card, d.key, step(d)); },
+  'loy': (d) => { vibrate(); const f = findCard(d.card); if (f) dispatch('setLoyalty', d.card, f.card.loyalty + step(d)); },
+  'reset': (d) => dispatch('resetCard', d.card),
+  'remove': (d) => dispatch('removeCard', d.card),
+  'dead': (d) => dispatch('toggleDead', d.card),
 
   // Jogador
-  'life': (d) => { vibrate(); const p = findPlayer(d.p); if (p) setLife(d.p, p.life + step(d)); },
-  'poison': (d) => { vibrate(); const p = findPlayer(d.p); if (p) setPoison(d.p, (p.poison || 0) + step(d)); },
-  'add-player': () => addPlayer(),
-  'remove-player': (d) => removePlayer(d.p),
-  'undo-player': (d) => undoPlayer(d.p),
+  'life': (d) => { vibrate(); const p = findPlayer(d.p); if (p) dispatch('setLife', d.p, p.life + step(d)); },
+  'poison': (d) => { vibrate(); const p = findPlayer(d.p); if (p) dispatch('setPoison', d.p, (p.poison || 0) + step(d)); },
+  'add-player': () => dispatch('addPlayer'),
+  'remove-player': (d) => dispatch('removePlayer', d.p),
+  'undo-player': (d) => dispatch('undoPlayer', d.p),
 
   'close': () => closeSheet(),
 
@@ -57,9 +56,9 @@ function onClick(e) {
 function onChange(e) {
   const t = e.target, n = parseInt(t.value, 10);
   if (t.classList?.contains('life-n')) {
-    if (isNaN(n)) refreshLife(t.dataset.p); else setLife(t.dataset.p, n);
+    if (isNaN(n)) refreshLife(t.dataset.p); else dispatch('setLife', t.dataset.p, n);
   } else if (t.classList?.contains('loy-n')) {
-    if (isNaN(n)) refreshCard(t.dataset.card); else setLoyalty(t.dataset.card, n);
+    if (isNaN(n)) refreshCard(t.dataset.card); else dispatch('setLoyalty', t.dataset.card, n);
   }
 }
 
