@@ -1,8 +1,10 @@
 /* Ponto único de entrada para mudar a partida.
    dispatch(nome, ...args): roda a ação, redesenha o que mudou (updateView) e dá o retorno a quem tocou
-   (avisos, Desfazer, cartas recentes, jogador sugerido). Retorna o que a ação retornou. */
+   (avisos, Desfazer, cartas recentes, jogador sugerido). Retorna o que a ação retornou.
+   Numa sala, o convidado também manda a jogada para o anfitrião (ver js/sync/room.js). */
 import { LETHAL_POISON } from '../config.js';
-import { state, save, undo, undoPlayer } from '../state.js';
+import { uid } from '../util.js';
+import { state, changeLog, save, undo, undoPlayer, lastChangeIndexFor, freshPlayerIds } from '../state.js';
 import * as cards from '../actions/cards.js';
 import * as players from '../actions/players.js';
 import { toggleTimer, resetTimerState, setTimerLimit } from '../timer.js';
@@ -76,18 +78,50 @@ const FEEDBACK = {
   },
 };
 
-/* Roda a ação e redesenha, sem o retorno para quem tocou. */
-export function apply(name, args) {
-  const run = ACTIONS[name];
-  if (!run) throw new Error('Unknown action: ' + name);
+export const isAction = (name) => Object.hasOwn(ACTIONS, name);
+
+/* Avisados depois de cada ação aplicada: (nome, args, resultado, origem). origem = null quando foi neste aparelho. */
+const appliedListeners = [];
+export function onApplied(fn) { appliedListeners.push(fn); }
+
+/* Roda a ação e redesenha, sem o retorno para quem tocou. source: de onde veio (outro aparelho), ou null. */
+export function apply(name, args, source = null) {
+  if (!isAction(name)) throw new Error('Unknown action: ' + name);
   const before = viewSnapshot();
-  const result = run(...args);
+  const result = ACTIONS[name](...args);
   updateView(before);
+  appliedListeners.forEach((fn) => fn(name, args, result, source));
   return result;
 }
 
-export function dispatch(name, ...args) {
+/* Convidado de uma sala: recebe (nome, args) de cada jogada deste aparelho para mandar ao anfitrião. */
+let forward = null;
+export function setForwarder(fn) { forward = fn; }
+
+/* Desfazer precisa das fotos do histórico, que só o anfitrião tem: o convidado só manda o pedido. */
+const HOST_ONLY = new Set(['undo', 'undoPlayer']);
+
+/* Ids novos são escolhidos aqui, para a jogada criar a mesma carta (ou jogador) em todos os aparelhos. */
+function withIds(name, args) {
+  const a = args.slice();
+  if (name === 'addPlayer') a[0] ??= uid();
+  else if (name === 'addCard') { a[2] ??= null; a[3] ??= uid(); }
+  else if (name === 'createCounterType') a[2] ??= 'c_' + uid();
+  else if (name === 'newGame') a[1] ??= freshPlayerIds();
+  return a;
+}
+
+export function dispatch(name, ...rawArgs) {
+  const args = withIds(name, rawArgs);
+  if (forward && HOST_ONLY.has(name)) {
+    const entry = name === 'undo' ? changeLog[changeLog.length - 1] : changeLog[lastChangeIndexFor(args[0])];
+    if (!entry) return null;
+    forward(name, args);
+    toast('Desfeito: ' + entry.label);
+    return null;
+  }
   const result = apply(name, args);
   FEEDBACK[name]?.(result, args);
+  if (forward && result) forward(name, args);
   return result;
 }

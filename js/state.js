@@ -40,10 +40,15 @@ function seedGame() {
 }
 export const freshPlayerIds = () => seedGame().players.map((p) => p.id);
 
+/* Onde a partida é salva. Dentro de uma sala de outro aparelho, usa STORAGE_KEYS.roomGame e a partida própria fica intacta. */
+let gameKey = STORAGE_KEYS.game;
+export function useGameStorage(key) { gameKey = key; }
+export const hasSavedGame = () => !!readItem(gameKey);
+
 export function load() {
   let saved = null;
   try {
-    const raw = readItem(STORAGE_KEYS.game);
+    const raw = readItem(gameKey);
     if (raw) saved = JSON.parse(raw);
   } catch (e) { storageOk = false; }
   if (saved?.state && Array.isArray(saved.state.players) && saved.state.players.length) {
@@ -51,13 +56,36 @@ export function load() {
     changeLog.splice(0, changeLog.length, ...(Array.isArray(saved.hist) ? saved.hist : []));
   } else {
     Object.assign(state, seedGame());
+    changeLog.length = 0;
   }
   normalizeLife();
-  if (state.active !== 'all' && !findPlayer(state.active)) state.active = state.players[0].id;
+  fixActive();
 }
 
 export function save() {
-  storageOk = writeItem(STORAGE_KEYS.game, JSON.stringify({ state, hist: changeLog.slice(-MAX_HISTORY) }));
+  storageOk = writeItem(gameKey, JSON.stringify({ state, hist: changeLog.slice(-MAX_HISTORY) }));
+}
+
+/* Troca a partida pela recebida de outro aparelho. O histórico vem sem as fotos (snap): quem desfaz é o anfitrião. */
+export function replaceGame({ players, customTypes, startLife, hist }) {
+  state.players = players;
+  state.customTypes = customTypes;
+  state.startLife = startLife;
+  changeLog.splice(0, changeLog.length, ...hist);
+  normalizeLife();
+  fixActive();
+  save();
+}
+
+/* Esquece o histórico (ex.: ao ficar com a partida de uma sala, cujo histórico não tem as fotos para desfazer). */
+export function clearHistory() {
+  changeLog.length = 0;
+  save();
+}
+
+/* O jogador sugerido (state.active) é só deste aparelho; se ele saiu da mesa, sugere o primeiro. */
+function fixActive() {
+  if (state.active !== 'all' && !findPlayer(state.active)) state.active = state.players[0].id;
 }
 
 /* Remove do armazenamento as imagens de cartas que não estão nem na mesa nem no histórico. */
@@ -108,13 +136,14 @@ export function lastChangeIndexFor(pid) {
 
 /* Retorna a entrada desfeita, ou null. */
 export function undo() {
-  const entry = changeLog.pop();
-  if (!entry) return null;
+  const entry = changeLog[changeLog.length - 1];
+  if (!entry?.snap) return null;
+  changeLog.pop();
   const prev = JSON.parse(entry.snap);
   state.players = prev.players;
   state.customTypes = prev.customTypes;
   normalizeLife();
-  if (state.active !== 'all' && !findPlayer(state.active)) state.active = state.players[0].id;
+  fixActive();
   save();
   return entry;
 }

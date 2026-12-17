@@ -6,22 +6,27 @@ import { test as base, expect } from '@playwright/test';
 /* 1×1 transparent PNG, served for card images. */
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
 
+/* Stubs the network for a page and collects what it logs as errors (returned array). */
+export async function guardPage(page) {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() !== 'error') return;
+    // Offline tests abort Scryfall on purpose; the browser logs that, the app handles it.
+    if (m.text().startsWith('Failed to load resource') && m.location().url.includes('scryfall')) return;
+    errors.push(m.text() + ' @ ' + m.location().url);
+  });
+
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+  await page.route('https://cards.scryfall.io/**', (r) => r.fulfill({ status: 200, contentType: 'image/png', body: PNG, headers: { 'access-control-allow-origin': '*' } }));
+  // Unmocked Scryfall searches behave as offline.
+  await page.route('https://api.scryfall.com/**', (r) => r.abort());
+  return errors;
+}
+
 export const test = base.extend({
   page: async ({ page }, use) => {
-    const errors = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    page.on('console', (m) => {
-      if (m.type() !== 'error') return;
-      // Offline tests abort Scryfall on purpose; the browser logs that, the app handles it.
-      if (m.text().startsWith('Failed to load resource') && m.location().url.includes('scryfall')) return;
-      errors.push(m.text() + ' @ ' + m.location().url);
-    });
-
-    await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
-    await page.route('https://cards.scryfall.io/**', (r) => r.fulfill({ status: 200, contentType: 'image/png', body: PNG, headers: { 'access-control-allow-origin': '*' } }));
-    // Unmocked Scryfall searches behave as offline.
-    await page.route('https://api.scryfall.com/**', (r) => r.abort());
-
+    const errors = await guardPage(page);
     await use(page);
     expect(errors, 'errors logged by the page').toEqual([]);
   },

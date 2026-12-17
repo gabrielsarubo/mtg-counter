@@ -12,6 +12,7 @@ import { diceActions } from './ui/sheets/dice.js';
 import { gameActions } from './ui/sheets/game.js';
 import { markerActions } from './ui/sheets/markers.js';
 import { renameActions } from './ui/sheets/rename.js';
+import { roomActions } from './ui/sheets/room.js';
 import { timerActions } from './timer.js';
 
 const step = (d) => parseInt(d.d, 10);
@@ -40,6 +41,7 @@ const ACTIONS = {
   ...gameActions,
   ...markerActions,
   ...renameActions,
+  ...roomActions,
   ...timerActions,
 };
 

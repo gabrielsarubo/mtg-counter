@@ -7,7 +7,7 @@ describe('boot', () => {
     expect(app.state.players.map((p) => p.name)).toEqual(['Jogador 1', 'Jogador 2']);
     expect($$('.pan')).toHaveLength(2);
     expect($$('.card .card-name').map((e) => e.textContent)).toEqual(['Dragão Vermelho', 'Jace, the Mind Sculptor']);
-    expect($('#appVersion').textContent).toBe('v1.2.1');
+    expect($('#appVersion').textContent).toBe('v1.3.0');
     expect(savedGame().state.players).toHaveLength(2);
   });
 

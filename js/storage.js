@@ -7,6 +7,9 @@ export function readItem(key) {
 export function writeItem(key, value) {
   try { localStorage.setItem(key, value); return true; } catch (e) { return false; }
 }
+export function removeItem(key) {
+  try { localStorage.removeItem(key); } catch (e) {}
+}
 export function readJSON(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch (e) { return fallback; }
 }

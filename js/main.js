@@ -6,6 +6,7 @@ import { load, save, pruneUnusedImages } from './state.js';
 import { renderAll } from './render/board.js';
 import { initTimer } from './timer.js';
 import { bindEvents } from './events.js';
+import { initRooms } from './sync/room.js';
 import { toast } from './ui/toast.js';
 
 $('#appVersion').textContent = 'v' + APP_VERSION;
@@ -17,6 +18,7 @@ pruneUnusedImages();
 save();
 renderAll();
 bindEvents();
+initRooms(); // volta para a sala desta aba, ou entra pela do link #room=CÓDIGO
 
 // Dica de uso, só na primeira vez no celular.
 if (isPhone() && !readItem(STORAGE_KEYS.tipSeen)) {

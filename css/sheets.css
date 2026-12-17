@@ -79,3 +79,12 @@
 .dice-player output.rolling { animation: dieSpin .9s cubic-bezier(.3,.7,.4,1); filter: drop-shadow(0 0 8px rgba(201,166,83,.6)); }
 @keyframes dieSpin { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(540deg) scale(1.35); } 100% { transform: rotate(1080deg) scale(1); } }
 .dice-winner { padding: 12px; border: 1px solid var(--gold-lo); border-radius: 12px; color: var(--gold-hi); text-align: center; font-weight: 700; }
+
+/* Jogar em vários aparelhos (sala) */
+.room-code { font: 700 44px/1 var(--font-display); letter-spacing: 0.25em; text-indent: 0.25em; text-align: center; color: var(--gold-hi); padding: 18px 12px; border: 1px solid var(--gold-lo); border-radius: 14px; background: var(--bg); user-select: all; }
+.room-code-inp { text-transform: uppercase; letter-spacing: 0.2em; font-weight: 700; }
+.room-code-inp::placeholder { text-transform: none; letter-spacing: normal; font-weight: 400; }
+.room-count { text-align: center; color: var(--text); font-weight: 600; }
+.room-status { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+.room-status[data-phase="open"] { border-color: var(--ok); }
+.room-status[data-phase="closed"], .room-status[data-phase="lost"] { border-color: var(--danger); }

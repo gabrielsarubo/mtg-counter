@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c0b0a">
-<title>MTG Counter Manager · v1.2.1</title>
-<meta name="application-version" content="1.2.1">
-<meta name="claude:search" content="Aplicativo em português para controlar os marcadores das cartas durante uma partida de Magic: The Gathering. Cada carta tem contadores +1/+1, -1/-1, escudo, veneno e outros, e os planeswalkers têm lealdade. Cada jogador tem contador de vida e pode escolher as cores e o nome do deck, e o painel ganha um degradê dessas cores. A tela é dividida entre os jogadores e, no celular, cada painel gira para o seu jogador. Tem histórico, desfazer e salvamento automático no aparelho. Tema escuro com preto, cinza e dourado, feito para celular e tablet.">
+<title>MTG Counter Manager · v1.3.0</title>
+<meta name="application-version" content="1.3.0">
+<meta name="claude:search" content="Aplicativo em português para controlar os marcadores das cartas durante uma partida de Magic: The Gathering. Cada carta tem contadores +1/+1, -1/-1, escudo, veneno e outros, e os planeswalkers têm lealdade. Cada jogador tem contador de vida e pode escolher as cores e o nome do deck, e o painel ganha um degradê dessas cores. A tela é dividida entre os jogadores e, no celular, cada painel gira para o seu jogador. Tem histórico, desfazer e salvamento automático no aparelho. Vários aparelhos podem jogar a mesma partida numa sala, cada jogador no próprio celular. Tema escuro com preto, cinza e dourado, feito para celular e tablet.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/tokens.css">
@@ -28,6 +28,8 @@
       <h1>MTG Counter Manager</h1><span class="version" id="appVersion"></span>
     </div>
     <span class="save" id="save" title="Salvamento automático"><i></i><b>Salvo</b></span>
+    <span class="save room-badge" id="roomBadge" hidden><i></i><b></b></span>
+    <button class="btn ghost sm hico" data-act="room" aria-label="Jogar em vários aparelhos" title="Jogar em vários aparelhos">📱</button>
     <button class="btn ghost sm hico" data-act="dice" aria-label="Rolar dados" title="Rolar dados">🎲</button>
     <button class="btn ghost sm hico" data-act="history" aria-label="Ver histórico de alterações" title="Histórico"><span id="icClock"></span></button>
     <button class="btn ghost sm" id="btnAddP" data-act="add-player">+ Jogador</button>

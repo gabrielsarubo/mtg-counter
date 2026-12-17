@@ -34,6 +34,7 @@ for (const target of [document, window]) {
 beforeEach(() => {
   resetDocument();
   localStorage.clear();
+  sessionStorage.clear();
   window.__phoneLayout = false;
 });
 

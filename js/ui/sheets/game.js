@@ -5,16 +5,18 @@ import { state, changeLog, findCard, isStorageOk } from '../../state.js';
 import { dispatch } from '../../game/dispatch.js';
 import { imageSrc, backHTML } from '../../render/card.js';
 import { openSheet, closeSheet } from '../sheet.js';
+import { roomMenuLabel } from './room.js';
 
 function openMenu() {
   openSheet('Menu da partida', [
+    '<button class="btn" data-act="room">' + roomMenuLabel() + '</button>',
     '<button class="btn" data-act="dice">🎲 Rolar dados para decidir quem começa</button>',
     '<button class="btn" data-act="timer-set">⏲ Temporizador da partida</button>',
     '<button class="btn" data-act="undo-close"' + (changeLog.length ? '' : ' disabled') + '>' + ICONS.undo + ' Desfazer a última</button>',
     '<button class="btn" data-act="history">' + ICONS.clock + ' Histórico</button>',
     '<button class="btn" data-act="menu-addp"' + (state.players.length >= MAX_PLAYERS ? ' disabled' : '') + '>' + ICONS.plus + ' Adicionar jogador</button>',
     '<button class="btn danger" data-act="new-game">Resetar partida</button>',
-    '<p class="note" style="text-align:center;margin-top:8px">MTG Counter Manager · v' + APP_VERSION + '<br>Novidades: ajustes de layout para celular; cartas e marcadores em destaque.</p>',
+    '<p class="note" style="text-align:center;margin-top:8px">MTG Counter Manager · v' + APP_VERSION + '<br>Novidades: jogue em vários aparelhos, cada jogador no próprio celular.</p>',
     isStorageOk() ? '' : '<p class="note warn">Este navegador não permite salvar. A partida some ao fechar a página.</p>',
   ].join(''));
 }

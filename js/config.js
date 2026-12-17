@@ -10,7 +10,31 @@ export const STORAGE_KEYS = {
   recentCards: 'mtgcm:recent-cards:v1',
   timer: 'mtgcm:match-timer:v1',
   tipSeen: 'mtgcm:tip',
+  // Partida e cronômetro de uma sala em que este aparelho entrou (a partida própria fica intacta nas chaves acima).
+  roomGame: 'mtgcm:room-game:v1',
+  roomTimer: 'mtgcm:room-timer:v1',
 };
+
+/* Chaves do sessionStorage: a sala desta aba volta sozinha ao recarregar a página. */
+export const SESSION_KEYS = {
+  roomHost: 'mtgcm:room-host',
+  roomJoin: 'mtgcm:room-join',
+};
+
+/* ----- Vários aparelhos (salas) ----- */
+/* Sobe quando as mensagens entre aparelhos mudam de forma incompatível. */
+export const SYNC_PROTOCOL = 1;
+export const ROOM_CODE_LENGTH = 4;
+export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sem I, L, O, 0 e 1, que se confundem
+export const PEER_ID_PREFIX = 'mtgcm-';
+export const PEERJS_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/+esm';
+export const BROADCAST_DELAY_MS = 50;        // agrupa mudanças seguidas num envio só
+export const PENDING_ADOPT_TIMEOUT_MS = 3000; // convidado aceita a partida do anfitrião mesmo sem confirmação das suas jogadas
+export const HEARTBEAT_MS = 5000;
+export const SILENCE_TIMEOUT_MS = 15000;     // sem mensagens por esse tempo = conexão caiu
+export const RECONNECT_EVERY_MS = 2000;
+export const RECONNECT_GIVE_UP_MS = 120000;
+export const CONNECT_TIMEOUT_MS = 10000;
 
 export const MAX_HISTORY = 25;
 export const MAX_PLAYERS = 8;

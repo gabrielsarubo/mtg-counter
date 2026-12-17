@@ -14,15 +14,25 @@ const LOW_TIME_MS = 5 * 60000;
 /* startedAt = 0 quando pausado; elapsed = tempo acumulado até a última pausa. */
 const timer = { elapsed: 0, startedAt: 0, limit: 0, ended: false };
 
+/* Onde o cronômetro é salvo (numa sala de outro aparelho, STORAGE_KEYS.roomTimer). */
+let timerKey = STORAGE_KEYS.timer;
+
 function load() {
-  const saved = readJSON(STORAGE_KEYS.timer, {});
+  const saved = readJSON(timerKey, {});
   timer.elapsed = Math.max(0, Number(saved.elapsed) || 0);
   timer.startedAt = Number(saved.startedAt) || 0;
   timer.limit = Math.max(0, Number(saved.limit) || 0);
   timer.ended = !!saved.ended;
 }
 function save() {
-  writeItem(STORAGE_KEYS.timer, JSON.stringify(timer));
+  writeItem(timerKey, JSON.stringify(timer));
+}
+
+/* Passa a salvar em outra chave e carrega o cronômetro guardado nela. */
+export function useTimerStorage(key) {
+  timerKey = key;
+  load();
+  render();
 }
 const elapsedNow = () => timer.elapsed + (timer.startedAt ? Date.now() - timer.startedAt : 0);
 const minutes = (ms) => Math.round(ms / 60000);

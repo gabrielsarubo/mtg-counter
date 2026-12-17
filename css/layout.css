@@ -23,6 +23,7 @@
 .save { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
 .save i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
 .save.off i { background: var(--danger); }
+.save.warn i { background: var(--gold); }
 .save b { font-weight: 500; }
 .hico { width: 40px; min-width: 40px; padding: 0; font-size: 18px; display: inline-grid; place-items: center; }
 .hico svg { width: 20px; height: 20px; }
