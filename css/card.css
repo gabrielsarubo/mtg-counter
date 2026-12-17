@@ -1,0 +1,78 @@
+/* Card de carta: cabeçalho, imagem, marcadores, P/R e lealdade. */
+.card {
+  position: relative; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 12px;
+  border-radius: 14px; background: linear-gradient(155deg, rgba(36, 43, 39, .98), rgba(15, 20, 18, .98));
+  box-shadow: 0 0 0 1px rgba(201, 166, 83, .15), 0 12px 24px rgba(0, 0, 0, .2);
+}
+.card.pw { box-shadow: 0 0 0 1px rgba(201, 166, 83, .42), 0 12px 24px rgba(0, 0, 0, .22); }
+
+/* Carta morta: preto e branco com um X por cima */
+.card.dead { filter: grayscale(1) brightness(.72); }
+.card.dead::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit;
+  background:
+    linear-gradient(to top right, transparent calc(50% - 2px), rgba(255,255,255,.7) calc(50% - 1px), rgba(255,255,255,.7) calc(50% + 1px), transparent calc(50% + 2px)),
+    linear-gradient(to top left, transparent calc(50% - 2px), rgba(255,255,255,.7) calc(50% - 1px), rgba(255,255,255,.7) calc(50% + 1px), transparent calc(50% + 2px));
+}
+
+.card-h { display: flex; align-items: flex-start; gap: 6px; }
+.card-name { flex: 1; min-width: 0; padding-top: 8px; font: 700 15px/1.25 var(--font-display); letter-spacing: 0.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.tag { align-self: center; flex: none; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); border: 1px solid var(--gold-lo); padding: 2px 6px; border-radius: 6px; }
+.card-h .tools { display: flex; flex: none; margin-right: -6px; }
+.ico.deadbtn { font-size: 17px; line-height: 1; }
+.ico.deadbtn[aria-pressed="true"] { color: var(--gold-hi); }
+
+.card-b { display: flex; gap: 12px; align-items: flex-start; }
+.art { flex: none; width: 88px; padding: 0; border: 0; background: none; border-radius: 8px; cursor: zoom-in; }
+.art img { display: block; width: 100%; aspect-ratio: 5 / 7; object-fit: cover; border-radius: 8px; background: var(--bg); }
+
+/* Verso genérico, usado quando a carta não tem imagem */
+.back {
+  position: relative; display: grid; place-items: center; overflow: hidden;
+  width: 100%; aspect-ratio: 5 / 7; border-radius: 8px;
+  background: radial-gradient(120% 80% at 50% 30%, #2c241a, #0f0d0b);
+  border: 1px solid var(--line-gold);
+}
+.back::before { content: ""; position: absolute; width: 62%; aspect-ratio: 1; border: 1px solid var(--gold-lo); transform: rotate(45deg); }
+.back span { position: relative; font: 700 28px var(--font-display); color: var(--gold); }
+
+/* Linhas de marcadores */
+.ctrl { flex: 1; min-width: 0; display: grid; gap: 8px; }
+.rows { display: grid; gap: 8px; }
+.crow { display: grid; grid-template-columns: minmax(0, 1fr) 46px 36px 46px; gap: 4px; align-items: center; }
+.lbl { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 13px; font-weight: 600; color: var(--text); }
+.lbl em { font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rmx { flex: none; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 16px; line-height: 1; cursor: pointer; opacity: .75; }
+.rmx:hover, .rmx:active { color: var(--danger); opacity: 1; background: rgba(255, 255, 255, 0.06); }
+.val { text-align: center; font: 700 22px/1 var(--font-body); font-variant-numeric: tabular-nums; color: var(--faint); }
+.val.on { color: var(--gold-hi); }
+.hint { font-size: 13px; color: var(--muted); }
+
+/* Poder / resistência */
+.pt-display {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; margin-top: 2px; padding: 5px 10px;
+  border: 1px solid rgba(201, 166, 83, .42); border-radius: 12px;
+  background: linear-gradient(135deg, rgba(201, 166, 83, .12), rgba(10, 13, 12, .88));
+  color: var(--gold-hi); font: 700 25px/1 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: .04em;
+  text-shadow: 0 2px 14px rgba(201, 166, 83, .16);
+}
+.pt-display small { color: var(--muted); font: 600 10px var(--font-body); letter-spacing: .12em; text-transform: uppercase; }
+
+.card-f { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+.net { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* Lealdade (planeswalkers) */
+.loy { display: flex; align-items: center; gap: 10px; }
+.loy-l { font: 600 12px var(--font-body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.loy-n {
+  width: 92px; height: 68px; text-align: center; color: var(--gold-hi);
+  font: 700 42px/1 var(--font-display); font-variant-numeric: tabular-nums;
+  background: radial-gradient(100% 90% at 50% 20%, var(--raised-2), var(--bg));
+  border: 2px solid var(--gold-lo); border-radius: 14px 14px 34px 34px;
+  -moz-appearance: textfield; appearance: textfield; padding: 0;
+}
+.loy-n::-webkit-outer-spin-button, .loy-n::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.loy-n.zero { color: var(--danger); border-color: #5a2e26; }
+.lbtns { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.lbtns .step { height: 52px; font-size: 18px; }
+.lbtns .step.minus { color: #e7a090; }
