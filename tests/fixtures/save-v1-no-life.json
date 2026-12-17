@@ -1,0 +1,14 @@
+{
+  "state": {
+    "active": "all",
+    "customTypes": [],
+    "players": [
+      { "id": "x1", "name": "Jogador 1", "cards": [
+        { "id": "y1", "name": "Llanowar Elves", "type": "card", "manual": false, "imgUrl": "",
+          "loyalty": 0, "startLoyalty": 0, "show": ["p1p1"], "counters": { "p1p1": 1 } }
+      ] },
+      { "id": "x2", "name": "Jogador 2", "cards": [] }
+    ]
+  },
+  "hist": []
+}

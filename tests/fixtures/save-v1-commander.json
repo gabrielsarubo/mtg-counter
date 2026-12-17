@@ -1,0 +1,42 @@
+{
+  "state": {
+    "active": "p2",
+    "startLife": 40,
+    "customTypes": [{ "key": "c_fervor01", "name": "Fervor" }],
+    "players": [
+      {
+        "id": "p1", "name": "Ana", "life": 31, "poison": 4,
+        "deck": { "name": "Goblins", "colors": ["R"] },
+        "cards": [
+          { "id": "k1", "name": "Krenko, Mob Boss", "type": "card", "manual": false, "token": false, "imgUrl": "https://cards.scryfall.io/normal/front/krenko.jpg",
+            "loyalty": 0, "startLoyalty": 0, "basePower": "3", "baseToughness": "3",
+            "show": ["p1p1", "m1m1", "c_fervor01"], "counters": { "p1p1": 2, "m1m1": 1, "c_fervor01": 3 } },
+          { "id": "k2", "name": "Goblin", "type": "card", "manual": false, "token": true, "dead": true, "imgUrl": "",
+            "loyalty": 0, "startLoyalty": 0, "basePower": "1", "baseToughness": "1", "show": ["p1p1"], "counters": {} }
+        ]
+      },
+      {
+        "id": "p2", "name": "Bia", "life": 40,
+        "deck": { "name": "", "colors": ["W", "U", "B"] },
+        "cards": [
+          { "id": "k3", "name": "Teferi, Hero of Dominaria", "type": "pw", "manual": false, "token": false, "imgUrl": "",
+            "loyalty": 6, "startLoyalty": 4, "basePower": "", "baseToughness": "", "show": ["shield"], "counters": { "shield": 1 } }
+        ]
+      },
+      { "id": "p3", "name": "Caio", "life": 0, "deck": null, "cards": [] },
+      {
+        "id": "p4", "name": "Duda", "life": 22, "poison": 10, "deck": { "name": "Infect", "colors": ["G"] },
+        "cards": [
+          { "id": "k4", "name": "Meu Golem", "type": "card", "manual": true, "token": false, "imgUrl": "",
+            "loyalty": 0, "startLoyalty": 0, "basePower": "*", "baseToughness": "4", "show": ["p1p0", "p0p1"], "counters": { "p1p0": 2 } }
+        ]
+      }
+    ]
+  },
+  "hist": [
+    {
+      "label": "Ana: vida 40 → 31", "t": 1767000000000, "pid": "p1", "lifeP": "p1", "from": 40,
+      "snap": "{\"players\":[{\"id\":\"p1\",\"name\":\"Ana\",\"life\":40,\"poison\":4,\"deck\":{\"name\":\"Goblins\",\"colors\":[\"R\"]},\"cards\":[{\"id\":\"k1\",\"name\":\"Krenko, Mob Boss\",\"type\":\"card\",\"manual\":false,\"token\":false,\"imgUrl\":\"https://cards.scryfall.io/normal/front/krenko.jpg\",\"loyalty\":0,\"startLoyalty\":0,\"basePower\":\"3\",\"baseToughness\":\"3\",\"show\":[\"p1p1\",\"m1m1\",\"c_fervor01\"],\"counters\":{\"p1p1\":2,\"m1m1\":1,\"c_fervor01\":3}},{\"id\":\"k2\",\"name\":\"Goblin\",\"type\":\"card\",\"manual\":false,\"token\":true,\"dead\":true,\"imgUrl\":\"\",\"loyalty\":0,\"startLoyalty\":0,\"basePower\":\"1\",\"baseToughness\":\"1\",\"show\":[\"p1p1\"],\"counters\":{}}]},{\"id\":\"p2\",\"name\":\"Bia\",\"life\":40,\"deck\":{\"name\":\"\",\"colors\":[\"W\",\"U\",\"B\"]},\"cards\":[{\"id\":\"k3\",\"name\":\"Teferi, Hero of Dominaria\",\"type\":\"pw\",\"manual\":false,\"token\":false,\"imgUrl\":\"\",\"loyalty\":6,\"startLoyalty\":4,\"basePower\":\"\",\"baseToughness\":\"\",\"show\":[\"shield\"],\"counters\":{\"shield\":1}}]},{\"id\":\"p3\",\"name\":\"Caio\",\"life\":0,\"deck\":null,\"cards\":[]},{\"id\":\"p4\",\"name\":\"Duda\",\"life\":22,\"poison\":10,\"deck\":{\"name\":\"Infect\",\"colors\":[\"G\"]},\"cards\":[{\"id\":\"k4\",\"name\":\"Meu Golem\",\"type\":\"card\",\"manual\":true,\"token\":false,\"imgUrl\":\"\",\"loyalty\":0,\"startLoyalty\":0,\"basePower\":\"*\",\"baseToughness\":\"4\",\"show\":[\"p1p0\",\"p0p1\"],\"counters\":{\"p1p0\":2}}]}],\"customTypes\":[{\"key\":\"c_fervor01\",\"name\":\"Fervor\"}]}"
+    }
+  ]
+}
